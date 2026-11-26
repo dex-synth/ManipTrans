@@ -26,16 +26,19 @@ def mapping(model, task):
             raise ValueError("Only scalar passive hinge object joints are currently supported")
     sides = [side for side in SIDES if side in task.hand_sides]
     names = semantics["joint_names"]
+    units = dict(zip(names, semantics["joint_units"]))
     result = {"joint_names": names, "sides": sides, "hands": {}}
     for side in sides:
         hand = semantics["hands"][side]
-        if len(hand["wrist_translation_joints"]) != 3 or len(hand["wrist_rotation_joints"]) != 3:
-            raise ValueError("The wrist action needs three translation and three rotation joints")
+        arm = hand["arm_joints"]
+        if [units[n] for n in arm] != ["m"]*3 + ["rad"]*3:
+            raise ValueError("The wrist action and reference need an arm of three slide joints followed by three "
+                             f"hinge joints; {side} arm_joints are {arm}")
         tracked = [hand["wrist_body"]] + [f"{side}_{finger}_{link}" for finger in FINGERS for link in links[finger]]
         contact = [f"{side}_{finger}_DP" for finger in FINGERS]
         for body in tracked + contact:
             model.body(body)  # Fail before training on missing correspondence.
-        ordered = hand["wrist_translation_joints"] + hand["wrist_rotation_joints"] + hand["finger_joints"]
+        ordered = arm + hand["finger_joints"]
         result["hands"][side] = dict(joints=ordered, indices=[names.index(n) for n in ordered], bodies=tracked,
                                      contact_bodies=contact, mano_order=MANO_ORDER)
     if sorted(i for h in result["hands"].values() for i in h["indices"]) != list(range(len(names))):

@@ -98,8 +98,8 @@ def write_task(root, sides=("left", "right"), robot_name="sharpa_wave", frames=3
     (robot / "semantics.json").write_text(json.dumps({
         "joint_names": names, "joint_units": ["m" if "_x_" in n or "_y_" in n or "_z_" in n else "rad" for n in names],
         "actuator_names": [f"{n}_ctrl" for n in names], "actuator_joint_names": names, "body_names": robot_bodies,
-        "hands": {side: {"wrist_body": f"{side}_palm", "wrist_translation_joints": joints(side)[0][:3],
-                         "wrist_rotation_joints": joints(side)[0][3:], "finger_joints": joints(side)[1]} for side in sides}}))
+        "hands": {side: {"wrist_body": f"{side}_palm", "arm_joints": joints(side)[0],
+                         "finger_joints": joints(side)[1]} for side in sides}}))
     (robot / "compiled.json").write_text("{}")
     robot_io.seal_robot(robot, robot_name, sides, mjcf="robot.xml", urdf="assets/robot.urdf",
                         hand_urdfs={side: "assets/robot.urdf" for side in sides})
